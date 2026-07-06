@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Vida Entera 💚</title>
+    <style>
+        /* Paleta de colores */
+        :root {
+            --fondo-calido: #f7f4ed; 
+            --morado-principal: #8a4fff;
+            --morado-pastel: #eedfff;
+            --texto: #3a2a45;
+            --langostino-color: #ff6b6b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--fondo-calido);
+            color: var(--texto);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Lienzo para los fuegos artificiales de la victoria */
+        #fw-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 99; 
+            display: none;
+        }
+
+        /* Capa para la lluvia de emojis de fondo */
+        #emoji-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            bottom: -50px;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+            opacity: 0.85;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.9; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Envoltura de las secciones */
+        .container {
+            z-index: 5;
+            width: 95%;
+            max-width: 850px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+
+        /* ESTILO BASE DE LAS TARJETAS */
+        .card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 3px solid var(--morado-pastel);
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(138, 79, 255, 0.15);
+            backdrop-filter: blur(5px);
+        }
+
+        /* SECCIÓN 1: BIENVENIDA */
+        #welcome-section {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .heart-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+
+        h1, h2, h3 {
+            color: var(--morado-principal);
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* BOTONES */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background-color: var(--morado-principal);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(138, 79, 255, 0.3);
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(138, 79, 255, 0.5);
+        }
+
+        .btn-secondary {
+            background-color: #a8a297;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* SECCIONES OCULTAS POR DEFECTO */
+        #letters-section, #songs-section, #game-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.5s ease;
+        }
+
+        /* Estructura de dos columnas */
+        .content-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-top: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (min-width: 650px) {
+            .content-wrapper {
+                flex-direction: row;
+                align-items: center;
+                text-align: left;
+            }
+            .left-side { flex: 1.2; }
+            .right-side { flex: 0.8; display: flex; justify-content: center; }
+            .card h2, .card > p { text-align: center; }
+        }
+
+        /* DISEÑO DE CARTITAS */
+        .letters-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .envelope {
+            background: #fffdf6;
+            border: 2px dashed var(--morado-principal);
+            border-radius: 15px;
+            padding: 20px 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            text-align: center;
+        }
+
+        .envelope:hover { transform: scale(1.05) rotate(2deg); background: var(--morado-pastel); }
+        .envelope-icon { font-size: 2.2rem; margin-bottom: 5px; }
+        .envelope-title { font-weight: bold; font-size: 0.95rem; color: var(--texto); }
+
+        /* MARCO DE FOTOS */
+        .photo-container {
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 4 / 5; 
+            border: 8px solid white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(138, 79, 255, 0.2);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .photo-container:hover { transform: scale(1.02) rotate(-1deg); }
+        .photo-container img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        /* LISTA DE CANCIONES */
+        .songs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .song-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 2px solid var(--morado-pastel);
+            border-radius: 15px;
+            padding: 12px;
+            text-decoration: none;
+            color: var(--texto);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .song-item:hover {
+            transform: translateX(5px);
+            border-color: var(--morado-principal);
+            background: var(--morado-pastel);
+        }
+
+        .song-unlocked {
+            border: 2px dashed #ff8da1;
+            background: #fff0f2;
+            display: none; 
+            animation: pulse 2s infinite;
+        }
+        .song-unlocked:hover {
+            background: #ffe3e7;
+            border-color: #ff6b6b;
+        }
+
+        .song-cover {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-right: 15px;
+            background-color: #ddd;
+        }
+
+        .song-info { flex: 1; text-align: left; }
+        .song-name { font-weight: bold; font-size: 1.1rem; color: var(--texto); margin-bottom: 2px; }
+        .song-artist { font-size: 0.9rem; color: #6b5b7b; }
+        .play-icon { font-size: 1.5rem; color: var(--morado-principal); margin-right: 10px; }
+
+        /* --- ÁREA DEL JUEGO MARINO --- */
+        .game-container {
+            width: 100%;
+            height: 340px; /* Un poquito más alto para que quepa bien el mensaje */
+            background: linear-gradient(180deg, #1fa2ff 0%, #12d6df 50%, #006699 100%);
+            border: 4px solid #004b75;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' style='font-size:16px'><text y='16'>📍</text></svg>"), crosshair;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.4);
+        }
+
+        .game-score {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #005082;
+            margin-bottom: 10px;
+        }
+
+        .seaweed {
+            position: absolute;
+            bottom: -5px;
+            font-size: 2.2rem;
+            opacity: 0.7;
+            user-select: none;
+            pointer-events: none;
+            z-index: 2;
+            animation: sway 3s ease-in-out infinite alternate;
+        }
+        @keyframes sway { 0% { transform: rotate(-5deg); } 100% { transform: rotate(8deg); } }
+
+        .water-bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            bottom: -20px;
+            animation: floatBubble linear forwards;
+        }
+        @keyframes floatBubble {
+            0% { transform: translateY(0) translateX(0); opacity: 0.7; }
+            100% { transform: translateY(-380px) translateX(15px); opacity: 0; }
+        }
+
+        .lobster-target {
+            position: absolute;
+            font-size: 2.8rem;
+            cursor: pointer;
+            user-select: none;
+            z-index: 3;
+            filter: drop-shadow(0 4px 66px rgba(0,0,0,0.2));
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-60px) scale(1) rotate(0deg); }
+            50% { transform: translateY(160px) scale(1.05) rotate(8deg); }
+            100% { transform: translateY(400px) scale(1) rotate(-5deg); }
+        }
+
+        .catch-sparkle {
+            position: absolute;
+            font-size: 1.2rem;
+            pointer-events: none;
+            z-index: 4;
+            animation: fadeUpSparkle 0.6s ease-out forwards;
+        }
+        @keyframes fadeUpSparkle {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(-50%, -100%) scale(1.3); opacity: 0; }
+        }
+
+        .wave-ripple {
+            position: absolute;
+            border: 2px solid rgba(255,255,255,0.7);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            transform: translate(-50%, -50%);
+            animation: rippleEffect 0.4s ease-out forwards;
+        }
+        @keyframes rippleEffect {
+            0% { width: 0px; height: 0px; opacity: 1; }
+            100% { width: 50px; height: 50px; opacity: 0; }
+        }
+
+        .game-overlay-message {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(12, 45, 78, 0.88);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            color: white;
+            padding: 20px;
+        }
+
+        /* DISEÑO MEJORADO PARA EL MENSAJE LARGO DE VICTORIA */
+        .win-box-content {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 20px;
+            border-radius: 20px;
+            max-width: 520px;
+            backdrop-filter: blur(8px);
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .win-love-letter {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #f0fdf4;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            margin-bottom: 0;
+            font-style: italic;
+        }
+
+        /* VENTANA FLOTANTE INTERNA (MODAL) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(58, 42, 69, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-box {
+            background: white;
+            border: 3px solid var(--morado-principal);
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.2);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-header { font-size: 2.5rem; margin-bottom: 10px; }
+        .modal-body { font-size: 1.05rem; line-height: 1.7; margin-bottom: 25px; color: var(--texto); text-align: left; white-space: pre-line; }
+        .close-btn { background-color: var(--morado-principal); color: white; border: none; padding: 10px 25px; font-size: 1rem; font-weight: bold; border-radius: 20px; cursor: pointer; transition: background 0.2s; }
+        .close-btn:hover { background-color: #5a2bb8; }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas para Fuegos Artificiales de Corazón -->
+    <canvas id="fw-canvas"></canvas>
+
+    <div id="emoji-background"></div>
+
+    <div class="container">
+        
+        <!-- SECCIÓN 1: PANTALLA DE BIENVENIDA -->
+        <div class="card" id="welcome-section">
+            <div class="heart-icon">💚</div>
+            <h1>¡Hola, mi amor!</h1>
+            <p>Sé que ahorita estamos pasando por momentos difíciles, pero construí este lugarcito especial solo para nosotros. Quiero que entres y veas lo que preparé para ti...</p>
+            <div class="button-group">
+                <button class="btn" onclick="irASeccion('welcome-section', 'letters-section')">Entrar aquí ✨</button>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: LAS CARTITAS + FOTO -->
+        <div class="card" id="letters-section">
+            <h2>Nuestras Cartitas y Recuerdos 💌</h2>
+            <p>Preparé estos sobres especiales para ti al lado de uno de nuestros momentos favoritos. Da clic en el que quieras abrir.</p>
+            
+            <div class="content-wrapper">
+                <div class="left-side">
+                    <div class="letters-grid">
+                        <div class="envelope" onclick="abrirCarta('carta1')">
+                            <div class="envelope-icon">🐢</div>
+                            <div class="envelope-title">Léeme siempre</div>
+                        </div>
+                        <div class="envelope" onclick="abrirCarta('carta2')">
+                            <div class="envelope-icon">🐧</div>
+                            <div class="envelope-title">Para días difíciles</div>
+                        </div>
+                        <div class="envelope" onclick="abrirCarta('carta3')">
+                            <div class="envelope-icon">🦞</div>
+                            <div class="envelope-title">Mi gran promesa</div>
+                        </div>
+                        <div class="envelope" onclick="abrirCarta('carta4')">
+                            <div class="envelope-icon">💚</div>
+                            <div class="envelope-title">Nuestro futuro</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="right-side">
+                    <div class="photo-container">
+                        <img src="foto_nosotros.jpg" alt="Nosotros">
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="irASeccion('letters-section', 'welcome-section')">◀ Atrás</button>
+                <button class="btn" style="background-color: #5a2bb8;" onclick="irASeccion('letters-section', 'songs-section')">Siguiente sección ▶</button>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: NUESTRAS CANCIONES -->
+        <div class="card" id="songs-section">
+            <h2>Nuestra Banda Sonora 🎵</h2>
+            <p>Las canciones que me recuerdan a ti y todo lo que siento. Dale clic a cualquiera para escucharla.</p>
+            
+            <div class="content-wrapper">
+                <div class="left-side">
+                    <div class="songs-list">
+                        
+                        <!-- CANCIÓN 1 -->
+                        <a href="https://open.spotify.com/intl-es/track/77jdTLPg3EXHJ8cbU7SBni?si=bbb7916e6272465a" target="_blank" class="song-item">
+                            <img src="portada1.jpg" alt="Llegaste Tú" class="song-cover">
+                            <div class="song-info">
+                                <div class="song-name">Llegaste Tú</div>
+                                <div class="song-artist">Jesse & Joy</div>
+                            </div>
+                            <div class="play-icon">▶</div>
+                        </a>
+
+                        <!-- CANCIÓN 2 -->
+                        <a href="https://open.spotify.com/intl-es/track/22t10FTx8y3pC5fjLuKJ8K?si=e7889e65bc7b4dd7" target="_blank" class="song-item">
+                            <img src="portada2.jpg" alt="Te Esperaba" class="song-cover">
+                            <div class="song-info">
+                                <div class="song-name">Te Esperaba</div>
+                                <div class="song-artist">Carlos Rivera</div>
+                            </div>
+                            <div class="play-icon">▶</div>
+                        </a>
+
+                        <!-- CANCIÓN 3 -->
+                        <a href="https://open.spotify.com/intl-es/track/70nxJ9iiJaoKwEmePqZPJN?si=4979504124394540" target="_blank" class="song-item">
+                            <img src="portada3.jpg" alt="Usted" class="song-cover">
+                            <div class="song-info">
+                                <div class="song-name">Usted</div>
+                                <div class="song-artist">Los Tres Diamantes</div>
+                            </div>
+                            <div class="play-icon">▶</div>
+                        </a>
+
+                        <!-- CANCIÓN 4: DESBLOQUEABLE POR EL JUEGO -->
+                        <a href="https://open.spotify.com/intl-es/track/0doPUFYZPjLAFNfqoZy7Jw?si=3bbf886172c04751" target="_blank" class="song-item song-unlocked" id="secret-song">
+                            <img src="portada4.jpg" alt="Que Me Alcance La Vida" class="song-cover">
+                            <div class="song-info">
+                                <div class="song-name">Que Me Alcance La Vida 🔒✨</div>
+                                <div class="song-artist">Sin Bandera (¡Regalo Desbloqueado!)</div>
+                            </div>
+                            <div class="play-icon">❤️▶</div>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div class="right-side">
+                    <div class="photo-container">
+                        <img src="foto_final.jpg" alt="Nosotros Mirada">
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="irASeccion('songs-section', 'letters-section')">◀ Atrás</button>
+                <button class="btn" style="background-color: #ff6b6b;" onclick="irASeccion('songs-section', 'game-section'); iniciarJuego();">¡Ir al Jueguito! 🦞</button>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 4: EL JUEGO DEL LANGOSTINO + PIROTECNIA -->
+        <div class="card" id="game-section">
+            <h2>¡Atrapa los Langostinos Bajo el Mar! 🦞🌊</h2>
+            <p>Atrapa 10 langostinos dándoles clic antes de que caigan a las profundidades para liberar tu regalo musical.</p>
+            
+            <div class="game-score">Langostinos atrapados: <span id="score-counter">0</span> / 10</div>
+            
+            <div class="game-container" id="game-box" onclick="crearOndaAgua(event)">
+                
+                <div class="seaweed" style="left: 15px;">🌿</div>
+                <div class="seaweed" style="left: 60px; animation-delay: 0.5s; font-size: 1.8rem;">🌱</div>
+                <div class="seaweed" style="right: 20px; animation-delay: 1s;">🌿</div>
+                <div class="seaweed" style="right: 70px; animation-delay: 0.2s; font-size: 1.6rem;">🌱</div>
+
+                <!-- Pantalla inicial del juego -->
+                <div class="game-overlay-message" id="game-start-screen">
+                    <p style="margin-bottom: 15px; font-weight: bold; font-size: 1.3rem;">¿Lista para el reto bajo el agua? 🌊</p>
+                    <button class="btn" style="background-color: #ff6b6b;" onclick="comenzarPartida(event)">Empezar a catches 🎮</button>
+                </div>
+                
+                <!-- Pantalla de victoria con mensaje largo incorporado -->
+                <div class="game-overlay-message" id="game-win-screen" style="display: none; background: rgba(10, 25, 45, 0.95);">
+                    <h3 style="color: #4ef0a0; font-size: 1.8rem; margin-bottom: 10px; animation: pulse 1s infinite;">¡Lo lograste, mi amor! 🎉✨</h3>
+                    
+                    <div class="win-box-content">
+                        <p class="win-love-letter">
+                            "Le pido a Dios y al destino que me alcance la vida entera para amarte, quererte y protegerte cada segundo de mis días. Eres el amor de mi vida, mi único pensamiento feliz y mi lugar seguro. Quiero construir, descubrir y vivir absolutamente todo contigo, caminando siempre de la mano..."
+                        </p>
+                    </div>
+
+                    <button class="btn" style="background-color: #8a4fff;" onclick="regresarAMusicaGanador(event)">Ver mi canción desbloqueada 🎵</button>
+                </div>
+            </div>
+
+            <div class="button-group" id="game-footer-nav">
+                <button class="btn btn-secondary" onclick="irASeccion('game-section', 'songs-section'); detenerJuego();">◀ Volver a la Música</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- VENTANA FLOTANTE INTERNA (MODAL) -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box">
+            <div class="modal-header" id="modalEmoji">🐢</div>
+            <div class="modal-body" id="modalText">Aquí va el texto.</div>
+            <button class="close-btn" onclick="cerrarCarta()">Cerrar mensaje 🤍</button>
+        </div>
+    </div>
+
+    <script>
+        const emojis = ['🐢', '🐧', '🦞', '💚'];
+        const background = document.getElementById('emoji-background');
+
+        function createEmoji() {
+            const div = document.createElement('div');
+            div.classList.add('floating-emoji');
+            div.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            div.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * (2.8 - 1.2) + 1.2;
+            div.style.fontSize = size + 'rem';
+            const duration = Math.random() * (6 - 4) + 4;
+            div.style.animationDuration = duration + 's';
+            background.appendChild(div);
+            setTimeout(() => { div.remove(); }, duration * 1000);
+        }
+        setInterval(createEmoji, 250);
+
+        function irASeccion(idOcultar, idMostrar) {
+            const ocultar = document.getElementById(idOcultar);
+            const mostrar = document.getElementById(idMostrar);
+            
+            ocultar.style.display = 'none';
+            mostrar.style.display = 'block';
+            setTimeout(() => {
+                mostrar.style.opacity = '1';
+                mostrar.style.transform = 'translateY(0)';
+            }, 50);
+        }
+
+        const textosCartitas = {
+            carta1: { emoji: "🐢", texto: "Mi amor, mi reina hermosa, te escribo esto porque quiero que tengas la certeza absoluta de lo que significas para mí. Eres, sin ninguna duda, el amor de mi vida entera. \n\nNo importa qué tan nublado se vea el día o qué tan difíciles se pongan las cosas en este momento; mi amor por ti no cambia ni un milímetro. Cada día que pasa me convenzo más de que encontrarte fue lo mejor que me ha pasado en la vida, y quiero cuidarte y proteger lo nuestro con todas mis fuerzas." },
+            carta2: { emoji: "🐧", texto: "Sé que ahorita estamos pasando por momentos complicados y que a veces la situación se siente pesada. Sé que duele y que cansa, pero quiero que recuerdes que no estás sola. \n\nEstoy aquí contigo, firme, listo para sostener tu mano cuando sientas que no puedes más. No me voy a rendir, mi amor. Vamos a superar esto juntos, paso a paso, aprendiendo y haciéndonos más fuertes. Cuando sientas dudas o tristeza, cierra los ojos y recuerda que mi corazón te abraza muy fuerte." },
+            carta3: { emoji: "🦞", texto: "Escúchame bien, mi vida: esta es mi promesa más sagrada y quiero que te quede grabada en el alma para siempre. Jamás te seré infiel y jamás, bajo ninguna circunstancia, estaré con alguien más. \n\nMis ojos, mis pensamientos y todo el amor que tengo en mi cuerpo te pertenecen únicamente a ti. No necesito buscar nada en nadie más porque en ti lo tengo absolutamente todo. Eres mi presente, mi única elección y mi lealtad entera es tuya de por vida." },
+            carta4: { emoji: "💚", texto: "Quiero todo contigo, mi amor. No hablo solo de un momento bonito, hablo de una vida entera juntos. Sueño con construir un futuro a tu lado, tomados de la mano, logrando cada meta que nos propongamos.\n\nY lo que más anhelo desde el fondo de mi corazón, es que formemos una hermosa familia juntos, compartir un hogar lleno de amor, cuidarnos mutuamente y envejecer a tu lado. Eres mi proyecto de vida, mi niña hermosa, y voy por todo contigo." }
+        };
+
+        function abrirCarta(id) {
+            const modal = document.getElementById('modalOverlay');
+            document.getElementById('modalEmoji').innerText = textosCartitas[id].emoji;
+            document.getElementById('modalText').innerText = textosCartitas[id].texto;
+            modal.classList.add('active');
+        }
+
+        function cerrarCarta() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        /* --- LÓGICA DEL MINIJUEGO MARINO --- */
+        let score = 0;
+        let gameInterval = null;
+        let bubbleInterval = null;
+        let juegoTerminado = false;
+        const gameBox = document.getElementById('game-box');
+        const scoreCounter = document.getElementById('score-counter');
+
+        function iniciarJuego() {
+            document.getElementById('game-start-screen').style.display = 'flex';
+            document.getElementById('game-win-screen').style.display = 'none';
+            detenerJuego();
+            detenerFuegos();
+            score = 0;
+            scoreCounter.innerText = score;
+            juegoTerminado = false;
+            
+            if(bubbleInterval) clearInterval(bubbleInterval);
+            bubbleInterval = setInterval(generarBurbujaFondo, 600);
+        }
+
+        function comenzarPartida(e) {
+            if(e) e.stopPropagation();
+            document.getElementById('game-start-screen').style.display = 'none';
+            score = 0;
+            scoreCounter.innerText = score;
+            juegoTerminado = false;
+            gameInterval = setInterval(crearLangostino, 700);
+        }
+
+        function generarBurbujaFondo() {
+            const bubble = document.createElement('div');
+            bubble.classList.add('water-bubble');
+            const size = Math.random() * (14 - 6) + 6;
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            bubble.style.left = Math.random() * gameBox.clientWidth + 'px';
+            const duration = Math.random() * (4 - 2.5) + 2.5;
+            bubble.style.animationDuration = duration + 's';
+            gameBox.appendChild(bubble);
+            setTimeout(() => { bubble.remove(); }, duration * 1000);
+        }
+
+        function crearOndaAgua(e) {
+            if (juegoTerminado || document.getElementById('game-start-screen').style.display === 'flex') return;
+            const rect = gameBox.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const ripple = document.createElement('div');
+            ripple.classList.add('wave-ripple');
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+
+            gameBox.appendChild(ripple);
+            setTimeout(() => { ripple.remove(); }, 400);
+        }
+
+        function crearLangostino() {
+            if (juegoTerminado) return;
+
+            const lobster = document.createElement('div');
+            lobster.classList.add('lobster-target');
+            lobster.innerText = '🦞';
+            
+            const widthBox = gameBox.clientWidth - 50;
+            lobster.style.left = Math.random() * widthBox + 'px';
+            lobster.style.top = '-60px';
+            const duration = Math.random() * (3.2 - 1.8) + 1.8;
+            lobster.style.animationDuration = duration + 's';
+
+            lobster.addEventListener('mousedown', function(e) {
+                e.stopPropagation();
+                if (juegoTerminado) return;
+                
+                score++;
+                scoreCounter.innerText = score;
+                crearEfectoCaptura(lobster.style.left, lobster.style.top);
+                lobster.remove();
+
+                if (score >= 10) {
+                    ganarJuego();
+                }
+            });
+
+            gameBox.appendChild(lobster);
+            setTimeout(() => {
+                if (lobster.parentNode === gameBox) lobster.remove();
+            }, duration * 1000);
+        }
+
+        function crearEfectoCaptura(leftPx, topPx) {
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('catch-sparkle');
+            sparkle.innerText = '✨💚✨';
+            sparkle.style.left = (parseFloat(leftPx) + 20) + 'px';
+            sparkle.style.top = (parseFloat(topPx) + 20) + 'px';
+            gameBox.appendChild(sparkle);
+            setTimeout(() => { sparkle.remove(); }, 600);
+        }
+
+        function ganarJuego() {
+            juegoTerminado = true;
+            detenerJuego();
+            
+            const activos = document.querySelectorAll('.lobster-target');
+            activos.forEach(l => l.remove());
+
+            document.getElementById('game-win-screen').style.display = 'flex';
+            document.getElementById('secret-song').style.display = 'flex';
+            
+            iniciarFuegos();
+        }
+
+        function detenerJuego() {
+            if (gameInterval) clearInterval(gameInterval);
+            if (bubbleInterval) clearInterval(bubbleInterval);
+        }
+
+        function regresarAMusicaGanador(e) {
+            if(e) e.stopPropagation();
+            detenerFuegos();
+            irASeccion('game-section', 'songs-section');
+            setTimeout(() => {
+                document.getElementById('secret-song').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 400);
+        }
+
+        /* --- SISTEMA DE FUEGOS ARTIFICIALES DE CORAZÓN (CANVAS) --- */
+        const canvas = document.getElementById('fw-canvas');
+        const ctx = canvas.getContext('2d');
+        let fwAnimationId = null;
+        let particles = [];
+        let fireworkTimers = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor(x, y, color, isHeartShape) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.alpha = 1;
+                this.fade = Math.random() * 0.015 + 0.012;
+                
+                if (isHeartShape) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speedMultiplier = Math.random() * 0.5 + 0.8;
+                    this.vx = (16 * Math.pow(Math.sin(angle), 3)) * 0.15 * speedMultiplier;
+                    this.vy = -(13 * Math.cos(angle) - 5 * Math.cos(2*angle) - 2 * Math.cos(3*angle) - Math.cos(4*angle)) * 0.15 * speedMultiplier;
+                } else {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 4 + 1;
+                    this.vx = Math.sin(angle) * speed;
+                    this.vy = Math.cos(angle) * speed;
+                }
+                this.gravity = 0.04;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.alpha -= this.fade;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, Math.random() * 2 + 1.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function launchFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.4) + (canvas.height * 0.15);
+            const colors = ['#4ef0a0', '#2ecc71', '#a877ff', '#ff6b8b', '#ffffff'];
+            const chosenColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            const isHeart = Math.random() > 0.3; 
+            const particleCount = isHeart ? 60 : 45;
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle(x, y, chosenColor, isHeart));
+            }
+        }
+
+        function fwsLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, index) => {
+                p.update();
+                if (p.alpha <= 0) {
+                    particles.splice(index, 1);
+                } else {
+                    p.draw();
+                }
+            });
+
+            fwAnimationId = requestAnimationFrame(fwsLoop);
+        }
+
+        function iniciarFuegos() {
+            resizeCanvas();
+            canvas.style.display = 'block';
+            particles = [];
+            fwsLoop();
+            
+            launchFirework();
+            launchFirework();
+            
+            const timer = setInterval(launchFirework, 600);
+            fireworkTimers.push(timer);
+        }
+
+        function detenerFuegos() {
+            canvas.style.display = 'none';
+            if (fwAnimationId) cancelAnimationFrame(fwAnimationId);
+            fireworkTimers.forEach(t => clearInterval(t));
+            fireworkTimers = [];
+            particles = [];
+        }
+    </script>
+</body>
+</html>
